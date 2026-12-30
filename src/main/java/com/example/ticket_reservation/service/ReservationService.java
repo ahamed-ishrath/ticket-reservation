@@ -2,6 +2,7 @@ package com.example.ticket_reservation.service;
 
 import com.example.ticket_reservation.dto.ReservationRequest;
 import com.example.ticket_reservation.dto.ReservationResponse;
+import com.example.ticket_reservation.dto.ReservationUpdateRequest;
 import com.example.ticket_reservation.exception.ApiException;
 import com.example.ticket_reservation.model.Event;
 import com.example.ticket_reservation.model.Reservation;
@@ -76,6 +77,51 @@ public class ReservationService {
 
         // Atomic release of seats back to the event
         eventService.releaseSeats(reservation.getEventId(), reservation.getSeats());
+    }
+
+    public ReservationResponse book(ReservationRequest request, String customerUsername) {
+        return reserveTicket(request, customerUsername);
+    }
+
+    public List<ReservationResponse> mine(String customerUsername) {
+        return getMyReservations(customerUsername);
+    }
+
+    public List<ReservationResponse> all() {
+        return getAllReservations();
+    }
+
+    public ReservationResponse cancel(String id, String currentUsername, boolean isAdmin) {
+        cancelReservation(id, currentUsername, isAdmin);
+        return reservationRepository.findById(id)
+                .map(this::toResponse)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Reservation not found with id: " + id));
+    }
+
+    public ReservationResponse update(String id, ReservationUpdateRequest request, String currentUsername) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Reservation not found with id: " + id));
+
+        if (!reservation.getCustomerUsername().equals(currentUsername)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "You can only update your own reservations");
+        }
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Cannot update a cancelled reservation");
+        }
+
+        int seatDifference = request.seats() - reservation.getSeats();
+        if (seatDifference > 0 && !eventService.takeSeats(reservation.getEventId(), seatDifference)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Not enough available seats for this event");
+        }
+        if (seatDifference < 0) {
+            eventService.releaseSeats(reservation.getEventId(), -seatDifference);
+        }
+
+        Event event = eventService.getEntity(reservation.getEventId());
+        reservation.setSeats(request.seats());
+        reservation.setTotalAmount(event.getTicketPrice() * request.seats());
+        return toResponse(reservationRepository.save(reservation));
     }
 
     private ReservationResponse toResponse(Reservation res) {

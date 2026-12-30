@@ -1,34 +1,61 @@
 package com.example.ticket_reservation.controller;
 
-import com.example.ticket_reservation.dto.StatsResponse;
-import com.example.ticket_reservation.dto.UserResponse;
-import com.example.ticket_reservation.service.AdminService;
-import com.example.ticket_reservation.service.AuthService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
+import java.util.List;
+
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import com.example.ticket_reservation.dto.StatsResponse;
+import com.example.ticket_reservation.dto.UserResponse;
+import com.example.ticket_reservation.dto.UserUpdateRequest;
+import com.example.ticket_reservation.service.AdminService;
+import com.example.ticket_reservation.service.AuthService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/admin")
-@RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
 
-    private final AuthService authService;
-    private final AdminService adminService;
+    private final AuthService auth;
+    private final AdminService admin;
+
+    public AdminController(
+            AuthService a,
+            AdminService s) {
+        auth = a;
+        admin = s;
+    }
 
     @GetMapping("/users")
-    public ResponseEntity<List<UserResponse>> getAllUsers() {
-        return ResponseEntity.ok(authService.getAllUsers());
+    public List<UserResponse> users() {
+        return auth.users();
     }
 
     @GetMapping("/stats")
-    public ResponseEntity<StatsResponse> getStats() {
-        return ResponseEntity.ok(adminService.getStats());
+    public StatsResponse stats() {
+        return admin.stats();
+    }
+
+    @PutMapping("/users/{id}")
+    public UserResponse updateUser(
+            @PathVariable String id,
+            @Valid @RequestBody UserUpdateRequest request) {
+        return auth.updateUser(id, request);
+    }
+
+    @DeleteMapping("/users/{id}")
+    public void deleteUser(
+            @PathVariable String id,
+            Authentication authentication) {
+        auth.deleteUser(id, authentication.getName());
     }
 }

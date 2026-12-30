@@ -16,10 +16,10 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    @Value("${app.jwt.secret}")
+    @Value("${jwt.secret}")
     private String jwtSecret;
 
-    @Value("${app.jwt.expiration-ms:3600000}")
+    @Value("${jwt.expiration:3600000}")
     private long jwtExpirationMs;
 
     private Key getSigningKey() {
@@ -27,12 +27,20 @@ public class JwtService {
     }
 
     public String generateToken(UserDetails userDetails) {
+        return generateToken(userDetails.getUsername());
+    }
+
+    public String generateToken(String username) {
         return Jwts.builder()
-                .setSubject(userDetails.getUsername())
+                .setSubject(username)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS384)
                 .compact();
+    }
+
+    public String generate(String username) {
+        return generateToken(username);
     }
 
     public String extractUsername(String token) {
@@ -58,6 +66,10 @@ public class JwtService {
     }
 
     public long getExpirationMs() {
+        return jwtExpirationMs;
+    }
+
+    public long getExpiration() {
         return jwtExpirationMs;
     }
 }
