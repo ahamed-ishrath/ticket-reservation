@@ -1,67 +1,66 @@
-package com.example.ticket_reservation.config;
+package com.example.ticketreservation.config;
 
-import com.example.ticket_reservation.model.AppUser;
-import com.example.ticket_reservation.model.Event;
-import com.example.ticket_reservation.model.Role;
-import com.example.ticket_reservation.repository.EventRepository;
-import com.example.ticket_reservation.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Component;
-
+import com.example.ticketreservation.model.*;
+import com.example.ticketreservation.repository.*;
 import java.time.LocalDateTime;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
-@Component
-@RequiredArgsConstructor
-public class DataLoader implements CommandLineRunner {
+@Configuration
+public class DataLoader {
 
-    private final UserRepository userRepository;
-    private final EventRepository eventRepository;
-    private final PasswordEncoder passwordEncoder;
+    @Bean
+    CommandLineRunner seed(
+            UserRepository users,
+            EventRepository events,
+            PasswordEncoder encoder) {
+        return args -> {
+            if (users.count() == 0) {
+                users.save(AppUser.builder()
+                        .username("admin")
+                        .password(encoder.encode("Admin12345"))
+                        .fullName("System Admin")
+                        .role(Role.ADMIN)
+                        .build());
 
-    @Override
-    public void run(String... args) {
-        // Seed default accounts if not already present
-        if (!userRepository.existsByUsername("admin")) {
-            userRepository.save(AppUser.builder()
-                    .username("admin")
-                    .password(passwordEncoder.encode("admin123"))
-                    .fullName("System Administrator")
-                    .role(Role.ADMIN)
-                    .build());
-        }
+                var organizer = users.save(AppUser.builder()
+                        .username("organizer")
+                        .password(encoder.encode("Organizer12345"))
+                        .fullName("Demo Organizer")
+                        .role(Role.ORGANIZER)
+                        .build());
 
-        if (!userRepository.existsByUsername("organizer")) {
-            userRepository.save(AppUser.builder()
-                    .username("organizer")
-                    .password(passwordEncoder.encode("organizer123"))
-                    .fullName("Event Organizer")
-                    .role(Role.ORGANIZER)
-                    .build());
-        }
+                users.save(AppUser.builder()
+                        .username("customer")
+                        .password(encoder.encode("Customer12345"))
+                        .fullName("Demo Customer")
+                        .role(Role.CUSTOMER)
+                        .build());
 
-        if (!userRepository.existsByUsername("customer")) {
-            userRepository.save(AppUser.builder()
-                    .username("customer")
-                    .password(passwordEncoder.encode("customer123"))
-                    .fullName("Valued Customer")
-                    .role(Role.CUSTOMER)
-                    .build());
-        }
+                if (events.count() == 0) {
+                    events.save(Event.builder()
+                            .name("Tech Conference")
+                            .venue("Main Auditorium")
+                            .date(LocalDateTime.now().plusDays(30))
+                            .totalSeats(100)
+                            .availableSeats(100)
+                            .ticketPrice(25)
+                            .organizerId(organizer.getUsername())
+                            .build());
 
-        // Optional sample event
-        if (eventRepository.count() == 0) {
-            eventRepository.save(Event.builder()
-                    .name("Kelaniya Tech Fest 2026")
-                    .description("Annual Technology Conference")
-                    .venue("Auditorium A")
-                    .eventDate(LocalDateTime.now().plusMonths(2))
-                    .totalSeats(50)
-                    .availableSeats(50)
-                    .ticketPrice(1500.0)
-                    .organizerUsername("organizer")
-                    .build());
-        }
+                    events.save(Event.builder()
+                            .name("Music Festival")
+                            .venue("City Park")
+                            .date(LocalDateTime.now().plusDays(45))
+                            .totalSeats(200)
+                            .availableSeats(200)
+                            .ticketPrice(50)
+                            .organizerId(organizer.getUsername())
+                            .build());
+                }
+            }
+        };
     }
 }
