@@ -1,7 +1,7 @@
-package com.example.ticketreservation.controller;
+package com.example.ticket_reservation.controller;
 
-import com.example.ticketreservation.dto.*;
-import com.example.ticketreservation.service.ReservationService;
+import com.example.ticket_reservation.dto.*;
+import com.example.ticket_reservation.service.ReservationService;
 
 import jakarta.validation.Valid;
 

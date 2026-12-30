@@ -1,4 +1,4 @@
-package com.example.ticketreservation.controller;
+package com.example.ticket_reservation.controller;
 
 import java.util.List;
 
@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.ticketreservation.dto.StatsResponse;
-import com.example.ticketreservation.dto.UserResponse;
-import com.example.ticketreservation.dto.UserUpdateRequest;
-import com.example.ticketreservation.service.AdminService;
-import com.example.ticketreservation.service.AuthService;
+import com.example.ticket_reservation.dto.StatsResponse;
+import com.example.ticket_reservation.dto.UserResponse;
+import com.example.ticket_reservation.dto.UserUpdateRequest;
+import com.example.ticket_reservation.service.AdminService;
+import com.example.ticket_reservation.service.AuthService;
 
 import jakarta.validation.Valid;
 

@@ -1,4 +1,4 @@
-package com.example.ticketreservation.config;
+package com.example.ticket_reservation.config;
 
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;

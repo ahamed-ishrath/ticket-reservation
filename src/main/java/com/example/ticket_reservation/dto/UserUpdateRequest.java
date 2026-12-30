@@ -1,10 +1,10 @@
-package com.example.ticketreservation.dto;
+package com.example.ticket_reservation.dto;
 
-import com.example.ticketreservation.model.Role;
+import com.example.ticket_reservation.model.Role;
 
 import jakarta.validation.constraints.NotBlank;
 
 public record UserUpdateRequest(
-        @NotBlank String fullName,
-        Role role) {
+                @NotBlank String fullName,
+                Role role) {
 }
